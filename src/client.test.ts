@@ -12,7 +12,7 @@ const TOKEN = "mdgen_test";
 const BASE = "https://api.example.com";
 
 describe("createMdgenClient", () => {
-	it("Bearer トークンと正しい URL でリクエストする", async () => {
+	it("sends the Bearer token and the correct URL", async () => {
 		const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ items: [] }));
 		const client = createMdgenClient(BASE, TOKEN, fetchMock);
 		await client.listDocuments();
@@ -24,7 +24,7 @@ describe("createMdgenClient", () => {
 		);
 	});
 
-	it("list は本文を含まない軽量ビューを返す", async () => {
+	it("list returns a lightweight view without the body", async () => {
 		const fetchMock = vi.fn().mockResolvedValue(
 			jsonResponse({
 				items: [
@@ -47,10 +47,10 @@ describe("createMdgenClient", () => {
 		expect(items[0]).not.toHaveProperty("markdown");
 	});
 
-	it("update は既存を読んで未指定フィールドを保持する", async () => {
+	it("update reads the current doc and preserves unset fields", async () => {
 		const fetchMock = vi
 			.fn()
-			// 1回目: read（現在値）
+			// 1st call: read (current values)
 			.mockResolvedValueOnce(
 				jsonResponse({
 					id: "d1",
@@ -60,18 +60,18 @@ describe("createMdgenClient", () => {
 					settings: "{}",
 				}),
 			)
-			// 2回目: PUT
+			// 2nd call: PUT
 			.mockResolvedValueOnce(jsonResponse({ success: true }));
 		const client = createMdgenClient(BASE, TOKEN, fetchMock);
 		await client.updateDocument("d1", { markdown: "new" });
 
 		const putBody = JSON.parse(fetchMock.mock.calls[1][1].body as string);
 		expect(putBody.markdown).toBe("new");
-		expect(putBody.title).toBe("Keep"); // 保持
-		expect(putBody.mode).toBe("slide"); // 保持
+		expect(putBody.title).toBe("Keep"); // preserved
+		expect(putBody.mode).toBe("slide"); // preserved
 	});
 
-	it("401 は認証エラーメッセージの MdgenApiError", async () => {
+	it("401 throws MdgenApiError with an auth message", async () => {
 		const fetchMock = vi
 			.fn()
 			.mockResolvedValue(jsonResponse({ code: "UNAUTHORIZED" }, 401));
@@ -82,7 +82,7 @@ describe("createMdgenClient", () => {
 		await expect(client.listDocuments()).rejects.toBeInstanceOf(MdgenApiError);
 	});
 
-	it("404 / 422 も status 付きで投げる", async () => {
+	it("404 / 422 are thrown with their status", async () => {
 		const notFound = createMdgenClient(
 			BASE,
 			TOKEN,
@@ -93,7 +93,7 @@ describe("createMdgenClient", () => {
 		});
 	});
 
-	it("429 は Retry-After を含む rate limit メッセージ", async () => {
+	it("429 yields a rate-limit message including Retry-After", async () => {
 		const res = new Response(JSON.stringify({ code: "RATE_LIMITED" }), {
 			status: 429,
 			headers: { "content-type": "application/json", "retry-after": "42" },

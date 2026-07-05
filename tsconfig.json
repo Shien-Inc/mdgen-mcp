@@ -9,6 +9,7 @@
 		"strict": true,
 		"declaration": false,
 		"sourceMap": false,
+		"removeComments": true,
 		"esModuleInterop": true,
 		"skipLibCheck": true,
 		"types": ["node"]

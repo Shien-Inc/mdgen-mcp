@@ -1,5 +1,6 @@
-// mdgen backend（documents API）を PAT（Bearer）で叩く薄いクライアント。
-// 認証・データ分離は API 側（#151 Phase 1）が担う。ここは HTTP 呼び出しとエラー整形のみ。
+// Thin client for the mdgen documents API, authenticated with a personal
+// access token (Bearer). Auth and data isolation are enforced by the API;
+// this module only performs HTTP calls and formats errors.
 
 export type DocumentMode = "pdf" | "slide";
 
@@ -13,7 +14,7 @@ export interface MdgenDocument {
 	updatedAt?: string;
 }
 
-/** 一覧表示用の軽量ビュー（本文は含めない）。 */
+/** Lightweight view for listings (does not include the document body). */
 export interface DocumentSummary {
 	id: string;
 	title: string;
@@ -33,7 +34,7 @@ export interface UpdatePatch {
 	mode?: DocumentMode;
 }
 
-/** API エラー。status と人間可読メッセージを持つ。 */
+/** API error carrying the HTTP status and a human-readable message. */
 export class MdgenApiError extends Error {
 	constructor(
 		readonly status: number,
@@ -138,8 +139,9 @@ export function createMdgenClient(
 			return res.json() as Promise<MdgenDocument>;
 		},
 
-		// 指定フィールドのみ変更する。API の PUT は全項目を上書きするため、
-		// 既存を読んで未指定フィールドを保持してから送る（title/mode の消失を防ぐ）。
+		// Change only the provided fields. The API's PUT overwrites every field,
+		// so read the current document and merge, preserving fields left unset
+		// (prevents wiping title/mode).
 		async updateDocument(id, patch) {
 			const current = (await (
 				await request(`/api/documents/${encodeURIComponent(id)}`)

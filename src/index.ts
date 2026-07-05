@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// mdgen MCP サーバ（#151）。
-// ユーザー自身の MCP クライアント（Claude Desktop / Claude Code / Codex 等）から、
-// ユーザーの PAT（MDGEN_TOKEN）で mdgen のドキュメントを読み書きする stdio サーバ。
+// mdgen MCP server.
+// Exposes your mdgen documents to MCP clients (Claude Desktop, Claude Code,
+// Codex, ...) over stdio, authenticating with your personal access token.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -21,7 +21,7 @@ if (!token) {
 
 const client = createMdgenClient(apiUrl, token);
 
-/** ツールハンドラ共通: 例外を人間可読なエラー結果に変換する。 */
+/** Shared tool-handler wrapper: turn thrown errors into a readable error result. */
 async function run(
 	fn: () => Promise<string>,
 ): Promise<{ content: { type: "text"; text: string }[]; isError?: boolean }> {
@@ -38,7 +38,7 @@ async function run(
 	}
 }
 
-const server = new McpServer({ name: "mdgen-mcp", version: "0.1.0" });
+const server = new McpServer({ name: "mdgen-mcp", version: "0.1.2" });
 
 server.registerTool(
 	"list_documents",
@@ -137,4 +137,4 @@ server.registerTool(
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
-// stdio サーバはここで待機する（プロセスは MCP クライアントが管理）。
+// The stdio server stays connected here; its lifecycle is managed by the MCP client.

@@ -1,8 +1,8 @@
 name: Publish
 
-# `v*` タグ（例: v0.1.1）を push すると npm へ publish する。
-# 認証は npm Trusted Publishing（OIDC）。長期トークン不要・provenance 付き。
-# 事前に npm 側でこのリポジトリ/ワークフローを Trusted Publisher に登録すること。
+# Publish to npm when a `v*` tag (e.g. v0.1.2) is pushed.
+# Auth uses npm Trusted Publishing (OIDC): no long-lived token, provenance attached.
+# Configure this repo/workflow as a Trusted Publisher on npm beforehand.
 on:
   push:
     tags:
@@ -11,7 +11,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write # OIDC（Trusted Publishing / provenance）に必須
+  id-token: write # required for OIDC (Trusted Publishing / provenance)
 
 jobs:
   publish:
@@ -25,7 +25,7 @@ jobs:
           node-version: 22
           registry-url: "https://registry.npmjs.org"
 
-      # Trusted Publishing（OIDC）は npm >= 11.5.1 が必要。
+      # Trusted Publishing (OIDC) requires npm >= 11.5.1.
       - name: Update npm
         run: npm install -g npm@latest
 

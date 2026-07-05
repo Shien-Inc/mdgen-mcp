@@ -1,6 +1,6 @@
 {
 	"name": "mdgen-mcp",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "MCP server for mdgen — read/write your mdgen documents from Claude / Codex and other MCP clients",
 	"type": "module",
 	"bin": {
