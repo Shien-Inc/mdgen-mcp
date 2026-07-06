@@ -9,7 +9,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 }
 
 const TOKEN = "mdgen_test";
-const BASE = "https://api.example.com";
+const BASE = "https://api.example.com/v1";
 
 describe("createMdgenClient", () => {
 	it("sends the Bearer token and the correct URL", async () => {
@@ -18,7 +18,7 @@ describe("createMdgenClient", () => {
 		await client.listDocuments();
 
 		const [url, init] = fetchMock.mock.calls[0];
-		expect(url).toBe("https://api.example.com/api/documents");
+		expect(url).toBe("https://api.example.com/v1/documents");
 		expect((init.headers as Record<string, string>).authorization).toBe(
 			`Bearer ${TOKEN}`,
 		);

@@ -27,7 +27,7 @@ Exposes your saved mdgen documents (available to logged-in users) as MCP tools:
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `MDGEN_TOKEN` | ✅ | — | Your mdgen personal access token |
-| `MDGEN_API_URL` | | `https://api.mdgen.app` | mdgen API base URL |
+| `MDGEN_API_URL` | | `https://api.mdgen.app/v1` | mdgen API base URL (must include the version prefix) |
 
 ## Client setup
 

@@ -7,7 +7,9 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { createMdgenClient, MdgenApiError } from "./client.js";
 
-const DEFAULT_API_URL = "https://api.mdgen.app";
+// mdgen's public API (versioned). To bypass it during local development and
+// hit a backend directly, set MDGEN_API_URL to its unversioned base instead.
+const DEFAULT_API_URL = "https://api.mdgen.app/v1";
 
 const apiUrl = process.env.MDGEN_API_URL ?? DEFAULT_API_URL;
 const token = process.env.MDGEN_TOKEN;
@@ -38,7 +40,7 @@ async function run(
 	}
 }
 
-const server = new McpServer({ name: "mdgen-mcp", version: "0.1.2" });
+const server = new McpServer({ name: "mdgen-mcp", version: "0.1.3" });
 
 server.registerTool(
 	"list_documents",

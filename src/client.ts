@@ -1,6 +1,7 @@
-// Thin client for the mdgen documents API, authenticated with a personal
+// Thin client for the mdgen external API (/v1), authenticated with a personal
 // access token (Bearer). Auth and data isolation are enforced by the API;
-// this module only performs HTTP calls and formats errors.
+// this module only performs HTTP calls and formats errors. `baseUrl` must
+// already include the API version prefix (e.g. https://api.mdgen.app/v1).
 
 export type DocumentMode = "pdf" | "slide";
 
@@ -110,7 +111,7 @@ export function createMdgenClient(
 
 	return {
 		async listDocuments() {
-			const data = (await (await request("/api/documents")).json()) as {
+			const data = (await (await request("/documents")).json()) as {
 				items: MdgenDocument[];
 			};
 			return data.items.map((d) => ({
@@ -123,12 +124,12 @@ export function createMdgenClient(
 
 		async readDocument(id) {
 			return (
-				await request(`/api/documents/${encodeURIComponent(id)}`)
+				await request(`/documents/${encodeURIComponent(id)}`)
 			).json() as Promise<MdgenDocument>;
 		},
 
 		async createDocument(input) {
-			const res = await request("/api/documents", {
+			const res = await request("/documents", {
 				method: "POST",
 				body: JSON.stringify({
 					markdown: input.markdown,
@@ -144,9 +145,9 @@ export function createMdgenClient(
 		// (prevents wiping title/mode).
 		async updateDocument(id, patch) {
 			const current = (await (
-				await request(`/api/documents/${encodeURIComponent(id)}`)
+				await request(`/documents/${encodeURIComponent(id)}`)
 			).json()) as MdgenDocument;
-			await request(`/api/documents/${encodeURIComponent(id)}`, {
+			await request(`/documents/${encodeURIComponent(id)}`, {
 				method: "PUT",
 				body: JSON.stringify({
 					title: patch.title ?? current.title,
@@ -158,7 +159,7 @@ export function createMdgenClient(
 		},
 
 		async deleteDocument(id) {
-			await request(`/api/documents/${encodeURIComponent(id)}`, {
+			await request(`/documents/${encodeURIComponent(id)}`, {
 				method: "DELETE",
 			});
 		},
